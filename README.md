@@ -48,7 +48,6 @@ Karaage plays iOS `.tendies` wallpapers as a real Android live wallpaper: browse
 - **Library** — Import your own `.tendies` files, preview each scene before applying it, and switch between your wallpapers.
 - **30, 60, 90 or 120 Hz** — Pick the frame rate that suits your screen and battery.
 - **Easy on the battery** — Drops to 30 Hz while Battery Saver is on, skips the parts of a layer you cannot see, and draws nothing while the wallpaper is hidden or standing still.
-- **System colors** — Android can theme itself with the colors of your wallpaper.
 - **Private and careful** — No root, ads or tracking. Internet access is the only permission, and the gallery stays offline until you connect it. Imported files are checked, and scripts inside them are never run.
 
 ## Notices
