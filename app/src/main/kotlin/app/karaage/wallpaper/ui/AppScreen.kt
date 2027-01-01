@@ -1,7 +1,9 @@
 package app.karaage.wallpaper.ui
 
 import android.content.Context
+import android.content.Intent
 import android.net.Uri
+import android.provider.Settings
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -61,6 +63,7 @@ import app.karaage.wallpaper.ui.library.LibraryPage
 import app.karaage.wallpaper.ui.library.LibraryState
 import app.karaage.wallpaper.ui.preview.PreviewScreen
 import app.karaage.wallpaper.ui.preview.WallpaperControl
+import app.karaage.wallpaper.update.Updater
 import io.github.neoruaa.glasmio.core.GlasmioTheme
 import io.github.neoruaa.glasmio.glass.GlasmioBackdropHost
 import io.github.neoruaa.glasmio.glass.GlassSurface
@@ -90,13 +93,21 @@ fun AppScreen(incoming: MutableStateFlow<List<Uri>>) {
     val chosen by library.activeId.collectAsState()
     val rate by library.frameRate.collectAsState()
     val pacing by remember { Pacing.watch(context) }.collectAsState(Pacing.now(context))
+    val updater = remember { Updater.get(context) }
+    val update by updater.state.collectAsState()
+    val automatic by updater.automatic.collectAsState()
+    val waiting by updater.waiting.collectAsState()
     val pending by incoming.collectAsState()
     val scope = rememberCoroutineScope()
     var shown by remember { mutableStateOf(WallpaperControl.isShownAnywhere(context)) }
     var current by remember { mutableStateOf(WallpaperControl.isCurrent(context)) }
+    var allowed by remember { mutableStateOf(updater.isAllowed) }
     LifecycleResumeEffect(Unit) {
+        allowed = updater.isAllowed
         shown = WallpaperControl.isShownAnywhere(context)
         current = WallpaperControl.isCurrent(context)
+        updater.schedule()
+        updater.refresh()
         onPauseOrDispose {}
     }
     val active = chosen.takeIf { shown }
@@ -208,8 +219,15 @@ fun AppScreen(incoming: MutableStateFlow<List<Uri>>) {
                             active,
                             rate = rate,
                             saving = pacing.saving,
+                            update = update,
+                            automatic = automatic,
+                            allowed = allowed,
                             bottom = bottom,
                             onRate = library::setFrameRate,
+                            onAutomatic = updater::setAutomatic,
+                            onAllow = { allowInstalls(context) },
+                            onCheck = updater::checkNow,
+                            onUpdate = updater::updateNow,
                             onOpen = { openId = it.id },
                             onDelete = { deleting = it },
                         )
@@ -244,6 +262,14 @@ fun AppScreen(incoming: MutableStateFlow<List<Uri>>) {
                     problem = problem,
                     deleting = deleting,
                     active = active,
+                    update = waiting,
+                    onDismissUpdate = updater::dismiss,
+                    onUpdate = {
+                        openId = null
+                        browse.selected = null
+                        tab = AppTab.LIBRARY
+                        updater.updateNow(it)
+                    },
                     onDismissProblem = { problem = null },
                     onDismissDelete = { deleting = emptyList() },
                     onDelete = { doomed ->
@@ -284,6 +310,11 @@ fun AppScreen(incoming: MutableStateFlow<List<Uri>>) {
             )
         }
     }
+}
+
+private fun allowInstalls(context: Context) {
+    val settings = Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.fromParts("package", context.packageName, null))
+    runCatching { context.startActivity(settings) }
 }
 
 private fun explain(error: Exception): String = when (error) {

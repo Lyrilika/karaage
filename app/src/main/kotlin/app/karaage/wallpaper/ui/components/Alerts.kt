@@ -2,6 +2,7 @@ package app.karaage.wallpaper.ui.components
 
 import androidx.compose.runtime.Composable
 import app.karaage.wallpaper.library.LibraryItem
+import app.karaage.wallpaper.update.Release
 import io.github.neoruaa.glasmio.ui.GlasmioAlertButtonRole
 import io.github.neoruaa.glasmio.ui.GlasmioAlertButtonSpec
 import io.github.neoruaa.glasmio.ui.GlasmioAlertDialog
@@ -11,10 +12,24 @@ internal fun Alerts(
     problem: String?,
     deleting: List<LibraryItem>,
     active: String?,
+    update: Release?,
+    onDismissUpdate: () -> Unit,
+    onUpdate: (Release) -> Unit,
     onDismissProblem: () -> Unit,
     onDismissDelete: () -> Unit,
     onDelete: (List<LibraryItem>) -> Unit,
 ) {
+    if (update != null) {
+        GlasmioAlertDialog(
+            onDismissRequest = onDismissUpdate,
+            title = "Karaage ${update.version} Is Available",
+            message = "Android needs you to confirm this update. Your wallpapers and settings are kept.",
+            buttons = listOf(
+                GlasmioAlertButtonSpec("Later", onDismissUpdate, GlasmioAlertButtonRole.Cancel),
+                GlasmioAlertButtonSpec("Update", { onUpdate(update) }),
+            ),
+        )
+    }
     if (problem != null) {
         GlasmioAlertDialog(
             onDismissRequest = onDismissProblem,

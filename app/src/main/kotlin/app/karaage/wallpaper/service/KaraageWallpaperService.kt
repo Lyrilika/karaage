@@ -25,6 +25,7 @@ import app.karaage.wallpaper.library.LibraryItem
 import app.karaage.wallpaper.library.Pacing
 import app.karaage.wallpaper.render.BuildFlags
 import app.karaage.wallpaper.render.SceneHost
+import app.karaage.wallpaper.update.Updater
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -35,6 +36,11 @@ import kotlinx.coroutines.withContext
 
 class KaraageWallpaperService : WallpaperService() {
     private val engines = LinkedHashSet<SceneEngine>()
+
+    override fun onCreate() {
+        super.onCreate()
+        Updater.get(this).schedule()
+    }
 
     override fun onCreateEngine(): Engine = SceneEngine()
 

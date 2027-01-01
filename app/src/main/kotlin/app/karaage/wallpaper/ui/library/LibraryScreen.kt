@@ -38,6 +38,8 @@ import app.karaage.wallpaper.library.Pacing
 import app.karaage.wallpaper.ui.components.LargeTitle
 import app.karaage.wallpaper.ui.components.Notice
 import app.karaage.wallpaper.ui.components.topSpace
+import app.karaage.wallpaper.update.Release
+import app.karaage.wallpaper.update.UpdateState
 import io.github.neoruaa.glasmio.core.GlasmioTheme
 import io.github.neoruaa.glasmio.core.IosTypography
 import io.github.neoruaa.glasmio.icons.SfIcon
@@ -79,8 +81,15 @@ fun LibraryPage(
     active: String?,
     rate: Int,
     saving: Boolean,
+    update: UpdateState,
+    automatic: Boolean,
+    allowed: Boolean,
     bottom: Dp,
     onRate: (Int) -> Unit,
+    onAutomatic: (Boolean) -> Unit,
+    onAllow: () -> Unit,
+    onCheck: () -> Unit,
+    onUpdate: (Release) -> Unit,
     onOpen: (LibraryItem) -> Unit,
     onDelete: (List<LibraryItem>) -> Unit,
 ) {
@@ -165,6 +174,10 @@ fun LibraryPage(
                     showTopSeparator = false,
                 )
             }
+        }
+        item(key = "updates") {
+            SectionLabel("Updates")
+            UpdateList(update, automatic, allowed, onAutomatic, onAllow, onCheck, onUpdate)
         }
     }
 }
