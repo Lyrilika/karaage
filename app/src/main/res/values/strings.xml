@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Karaage</string>
+    <string name="import_label">Import wallpaper</string>
+    <string name="wallpaper_description">Animated lock and home scenes</string>
+</resources>
